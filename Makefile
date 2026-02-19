@@ -4,6 +4,7 @@ CODEX_DIR  := $(HOME)/.codex
 
 AGENTS := $(wildcard agents/*.md)
 SKILLS := $(shell find skills -type f)
+SKILL_DIRS := $(wildcard skills/*)
 
 .PHONY: install install-cursor install-claude install-codex \
         uninstall uninstall-cursor uninstall-claude uninstall-codex list
@@ -17,7 +18,7 @@ endef
 
 define do_uninstall
 	@for agent in $(AGENTS); do rm -f $(1)/$$agent; done
-	@for skill in $(SKILLS); do rm -f $(1)/$$skill; done
+	@for skill_dir in $(SKILL_DIRS); do rm -rf $(1)/$$skill_dir; done
 	@echo "Removed from $(1)"
 endef
 
