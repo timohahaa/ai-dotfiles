@@ -1,28 +1,47 @@
-TARGETS := $(HOME)/.cursor $(HOME)/.claude $(HOME)/.codex
+CURSOR_DIR := $(HOME)/.cursor
+CLAUDE_DIR := $(HOME)/.claude
+CODEX_DIR  := $(HOME)/.codex
 
 AGENTS := $(wildcard agents/*.md)
 SKILLS := $(shell find skills -type f)
 
-.PHONY: install uninstall list
+.PHONY: install install-cursor install-claude install-codex \
+        uninstall uninstall-cursor uninstall-claude uninstall-codex list
 
-install:
-	@for target in $(TARGETS); do \
-		mkdir -p $$target/agents $$target/skills; \
-		cp -R agents/* $$target/agents/; \
-		cp -R skills/* $$target/skills/; \
-	done
-	@echo "Installed to ~/.cursor, ~/.claude, ~/.codex"
+define do_install
+	mkdir -p $(1)/agents $(1)/skills
+	cp -R agents/* $(1)/agents/
+	cp -R skills/* $(1)/skills/
+	@echo "Installed to $(1)"
+endef
 
-uninstall:
-	@for target in $(TARGETS); do \
-		for agent in $(AGENTS); do \
-			rm -f $$target/$$agent; \
-		done; \
-		for skill in $(SKILLS); do \
-			rm -f $$target/$$skill; \
-		done; \
-	done
-	@echo "Removed installed files from ~/.cursor, ~/.claude, ~/.codex"
+define do_uninstall
+	@for agent in $(AGENTS); do rm -f $(1)/$$agent; done
+	@for skill in $(SKILLS); do rm -f $(1)/$$skill; done
+	@echo "Removed from $(1)"
+endef
+
+install-cursor:
+	$(call do_install,$(CURSOR_DIR))
+
+install-claude:
+	$(call do_install,$(CLAUDE_DIR))
+
+install-codex:
+	$(call do_install,$(CODEX_DIR))
+
+install: install-cursor install-claude install-codex
+
+uninstall-cursor:
+	$(call do_uninstall,$(CURSOR_DIR))
+
+uninstall-claude:
+	$(call do_uninstall,$(CLAUDE_DIR))
+
+uninstall-codex:
+	$(call do_uninstall,$(CODEX_DIR))
+
+uninstall: uninstall-cursor uninstall-claude uninstall-codex
 
 list:
 	@echo "Agents:"
